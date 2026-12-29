@@ -1,7 +1,8 @@
-const navigationButtons = document.querySelectorAll("[data-view]");
+const viewControls = document.querySelectorAll("[data-view]");
+const navigationButtons = document.querySelectorAll(".primary-navigation [data-view]");
 const views = document.querySelectorAll("[data-view-panel]");
 
-navigationButtons.forEach((button) => {
+viewControls.forEach((button) => {
   button.addEventListener("click", () => {
     const selectedView = button.dataset.view;
 
@@ -10,7 +11,7 @@ navigationButtons.forEach((button) => {
     });
 
     navigationButtons.forEach((navigationButton) => {
-      const isActive = navigationButton === button;
+      const isActive = navigationButton.dataset.view === selectedView;
       navigationButton.classList.toggle("is-active", isActive);
 
       if (isActive) {
