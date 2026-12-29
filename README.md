@@ -13,3 +13,6 @@ SetStep combines workout tracking and progress monitoring with smart weight-incr
 
 - why did I make this app?
 I go to the gym myself and know the struggle of working out without knowing where to start and how far I can go. By tracking my training and increasing my effort over time, I managed to turn my sloppy habits into a well-structured lifestyle upgrade. By sharing this mindset and knowledge, I want to help more people who struggle with this side of life.
+
+## Run the app
+Open `index.html` in a browser. The current version contains the basic navigation and empty screens for the dashboard, workout form, and workout history.

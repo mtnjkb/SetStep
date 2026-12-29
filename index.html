@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f6f3">
+    <title>SetStep — Workout tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <a class="brand" href="#home" aria-label="SetStep home">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>SetStep</span>
+        </a>
+
+        <nav class="primary-navigation" aria-label="Main navigation">
+          <button class="nav-link is-active" type="button" data-view="home" aria-current="page">
+            Home
+          </button>
+          <button class="nav-link" type="button" data-view="workout">
+            Add / Edit Workout
+          </button>
+          <button class="nav-link" type="button" data-view="history">
+            Workout History
+          </button>
+        </nav>
+      </header>
+
+      <main class="main-content">
+        <section class="view" id="home" data-view-panel="home" aria-labelledby="home-title">
+          <p class="eyebrow">SETSTEP</p>
+          <h1 id="home-title">Home / Dashboard</h1>
+        </section>
+
+        <section class="view" id="workout" data-view-panel="workout" aria-labelledby="workout-title" hidden>
+          <p class="eyebrow">WORKOUT</p>
+          <h1 id="workout-title">Add / Edit Workout</h1>
+        </section>
+
+        <section class="view" id="history" data-view-panel="history" aria-labelledby="history-title" hidden>
+          <p class="eyebrow">YOUR TRAINING</p>
+          <h1 id="history-title">Workout History / List</h1>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
