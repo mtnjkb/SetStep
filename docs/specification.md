@@ -24,7 +24,7 @@ The app runs entirely in the browser (plain HTML, CSS and JavaScript). No framew
   - Muscle group (fixed list)
   - Weight
   - Sets
-  - Reps
+  - Reps entered separately for each set
   - Rep range (set by the user)
 - Data is saved in `localStorage`
 - On first visit the app shows invented sample data
@@ -45,12 +45,15 @@ The app runs entirely in the browser (plain HTML, CSS and JavaScript). No framew
 **Action:** Suggest +2.5 kg for the next time this exercise is performed  
 
 **Examples**
-- Rep range = 8–12, performed 3 sets of 12 → suggest +2.5 kg
-- Rep range = 6–10, performed 4 sets of 10 → suggest +2.5 kg
-- Rep range = 8–12, one set only reached 11 → no suggestion
+- Rep range = 8–12, set reps = 12, 12, 12 → suggest +2.5 kg
+- Rep range = 6–10, set reps = 10, 10, 10, 10 → suggest +2.5 kg
+- Rep range = 8–12, set reps = 12, 11, 12 → no suggestion
+- Rep range = 8–12, set reps = 11, 12, 12 → no suggestion
 
 **Edge cases**
 - If the user has not set a rep range → no suggestion
+- Reaching the top of the rep range on only some sets → no suggestion
+- Reps are evaluated for each set, not as an average or a single workout-wide value
 - Weight unit is kg or lbs (the suggestion stays in the same unit)
 
 ### Rule 2 – Personal Record
@@ -68,17 +71,20 @@ The app runs entirely in the browser (plain HTML, CSS and JavaScript). No framew
 - Free-text exercise names are compared exactly (case-sensitive)
 
 ### Rule 3 – Recovery
-**When:** The user tries to save a new workout  
-**Condition:** The same muscle group was trained less than 48 hours ago  
+**When:** The user tries to save a workout  
+**Condition:** The same muscle group has an existing workout on the same calendar date or on the calendar day immediately before or after the workout date  
 **Action:** Show a clear warning (the user can still choose to save)
 
 **Examples**
-- Chest trained on Monday 18:00, new Chest workout on Tuesday 17:00 → warning
-- Chest trained on Monday 18:00, new Chest workout on Wednesday 19:00 → no warning
+- Chest trained on Monday, new Chest workout on Monday at a later time → warning
+- Chest trained on Monday, new Chest workout on Tuesday → warning
+- Chest trained on Monday, new Chest workout on Wednesday → no warning
 
 **Edge cases**
-- Exactly 48 hours → no warning
+- The workout time does not affect the recovery rule; only calendar dates are compared
+- A workout two calendar days apart → no warning
 - Different muscle groups → no warning
+- Editing a workout does not compare it with itself
 - Future-dated workouts are also checked against existing entries
 
 ## 7. Fixed lists
@@ -97,7 +103,8 @@ The app runs entirely in the browser (plain HTML, CSS and JavaScript). No framew
 The app must reject or warn on:
 - Empty required fields
 - Negative or zero weight
-- Sets or reps less than 1
+- Sets less than 1
+- Reps entered for a set less than 1
 - Invalid date format
 - Weight that is not a number
 
@@ -106,7 +113,7 @@ Clear, user-friendly error messages must be shown. The app must never crash on b
 ## 9. Data storage
 - All data lives in `localStorage`
 - On first visit (empty storage) the app loads invented sample data, for example:
-  - Bench Press – 60 kg – 3×10 – Chest
+  - Bench Press – 60 kg – 3 sets – set reps 10, 10, 10 – Chest
   - (further sample entries can be added later)
 
 ## 10. What is not included
@@ -122,4 +129,3 @@ Clear, user-friendly error messages must be shown. The app must never crash on b
 - Plain HTML, CSS and JavaScript only
 - No framework (no React, Vue, etc.)
 - Everything runs in the browser
-- Must work offline after the first load
