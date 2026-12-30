@@ -16,3 +16,6 @@ I go to the gym myself and know the struggle of working out without knowing wher
 
 ## Run the app
 Open `index.html` in a browser. The current version contains the basic navigation and empty screens for the dashboard, workout form, and workout history.
+
+## Run the tests
+Run `npm test` to execute the progression rule tests with Node.js.
