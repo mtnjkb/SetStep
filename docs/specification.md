@@ -22,7 +22,7 @@ The app runs entirely in the browser (plain HTML, CSS and JavaScript). No framew
   - Date (past, today or future)
   - Exercise (from a dropdown of common exercises **or** free text)
   - Muscle group (fixed list)
-  - Weight
+  - Weight in kg
   - Sets
   - Reps entered separately for each set
   - Rep range (set by the user)
@@ -41,7 +41,7 @@ The app runs entirely in the browser (plain HTML, CSS and JavaScript). No framew
 
 ### Rule 1 – Progression
 **When:** After a workout is saved  
-**Condition:** Every set of that exercise reached the **top** of the rep range the user set  
+**Condition:** Every set of that exercise reached the **top** of the rep range the user set. Exercise names are matched using the same capital-letter-and-extra-space rule as personal records.  
 **Action:** Suggest +2.5 kg for the next time this exercise is performed  
 
 **Examples**
@@ -49,12 +49,14 @@ The app runs entirely in the browser (plain HTML, CSS and JavaScript). No framew
 - Rep range = 6–10, set reps = 10, 10, 10, 10 → suggest +2.5 kg
 - Rep range = 8–12, set reps = 12, 11, 12 → no suggestion
 - Rep range = 8–12, set reps = 11, 12, 12 → no suggestion
+- A previous `bench   press` workout and a new `Bench Press` workout are considered the same exercise
 
 **Edge cases**
 - If the user has not set a rep range → no suggestion
 - Reaching the top of the rep range on only some sets → no suggestion
 - Reps are evaluated for each set, not as an average or a single workout-wide value
-- Weight unit is kg or lbs (the suggestion stays in the same unit)
+- Weight is entered and stored in kg only
+- Exercise names are normalized for matching as described in Rule 2
 
 ### Rule 2 – Personal Record
 **When:** After a workout is saved  
@@ -65,10 +67,14 @@ The app runs entirely in the browser (plain HTML, CSS and JavaScript). No framew
 - Previous best Bench Press = 60 kg, new entry = 62.5 kg → PR
 - Same weight as previous best → no PR
 - Different exercise name → treated as a different exercise
+- `Bench Press`, `bench press`, and `  BENCH   Press ` are the same exercise
+- `Bench` and `Bench Press` are different exercises
 
 **Edge cases**
 - First time an exercise is logged → automatically a PR
-- Free-text exercise names are compared exactly (case-sensitive)
+- Exercise names are the same if they match after ignoring capital letters and extra spaces
+- Ignore leading and trailing spaces and normalize repeated spaces within an exercise name before comparison
+- Capital letters and extra spaces do not create or separate exercises
 
 ### Rule 3 – Recovery
 **When:** The user tries to save a workout  
@@ -79,6 +85,8 @@ The app runs entirely in the browser (plain HTML, CSS and JavaScript). No framew
 - Chest trained on Monday, new Chest workout on Monday at a later time → warning
 - Chest trained on Monday, new Chest workout on Tuesday → warning
 - Chest trained on Monday, new Chest workout on Wednesday → no warning
+- Arms trained on Monday, new Core workout on Monday → no warning
+- Legs trained on Monday, new Legs workout on Tuesday → warning
 
 **Edge cases**
 - The workout time does not affect the recovery rule; only calendar dates are compared
@@ -94,6 +102,8 @@ The app runs entirely in the browser (plain HTML, CSS and JavaScript). No framew
 - Back
 - Legs
 - Shoulders
+- Arms
+- Core
 
 ### Exercises
 - A dropdown with common exercises (exact list to be decided later)
@@ -129,3 +139,21 @@ Clear, user-friendly error messages must be shown. The app must never crash on b
 - Plain HTML, CSS and JavaScript only
 - No framework (no React, Vue, etc.)
 - Everything runs in the browser
+
+## 12. Still unclear or missing for testing
+
+### Progression
+- Which saved weight is used as the starting value for the +2.5 kg suggestion when the current workout has multiple set weights or a different weight per set
+- Whether decimal kg weights and the suggested +2.5 kg result need rounding rules or a required precision
+- Whether progression should compare the workout against immediately previous entries, the best previous entry, or any earlier entry for the normalized exercise name
+- Which entry counts for future-dated workouts or workouts entered out of chronological order
+
+### Personal records
+- Whether a PR is preserved or recalculated after a workout is edited or deleted
+- Whether PR comparison uses the workout date, save order, or a stored PR value when entries are not entered in chronological order
+- How symbols, punctuation, accented letters, and non-space whitespace are handled in exercise-name matching
+
+### Recovery
+- How missing, invalid, or out-of-range dates should be handled before the recovery comparison
+- Whether timezone or daylight-saving differences should affect “calendar day”
+- Whether a deleted or edited workout is removed from recovery checks immediately
