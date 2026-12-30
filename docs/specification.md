@@ -26,6 +26,7 @@ The app runs entirely in the browser (plain HTML, CSS and JavaScript). No framew
   - Sets
   - Reps entered separately for each set
   - Rep range (set by the user)
+  - One weight applies to all of the workout's sets
 - Data is saved in `localStorage`
 - On first visit the app shows invented sample data
 - The three business rules (see section 6)
@@ -40,45 +41,54 @@ The app runs entirely in the browser (plain HTML, CSS and JavaScript). No framew
 ## 6. Business rules
 
 ### Rule 1 – Progression
-**When:** After a workout is saved  
-**Condition:** Every set of that exercise reached the **top** of the rep range the user set. Exercise names are matched using the same capital-letter-and-extra-space rule as personal records.  
-**Action:** Suggest +2.5 kg for the next time this exercise is performed  
+**When:** After a workout is saved or edited  
+**Condition:** Every set in the saved workout reached the top of the rep range the user set. A rep count above the top of the range also counts as reaching it. Progression looks only at the saved workout itself, not at earlier or later workouts.  
+**Action:** Suggest the workout's weight +2.5 kg for the next time this exercise is performed  
 
 **Examples**
 - Rep range = 8–12, set reps = 12, 12, 12 → suggest +2.5 kg
+- Rep range = 8–12, set reps = 13, 14, 12 → suggest the workout weight +2.5 kg
 - Rep range = 6–10, set reps = 10, 10, 10, 10 → suggest +2.5 kg
 - Rep range = 8–12, set reps = 12, 11, 12 → no suggestion
 - Rep range = 8–12, set reps = 11, 12, 12 → no suggestion
-- A previous `bench   press` workout and a new `Bench Press` workout are considered the same exercise
+- A workout at 60 kg with set reps 12, 12, 12 and a rep range of 8–12 suggests 62.5 kg
 
 **Edge cases**
 - If the user has not set a rep range → no suggestion
 - Reaching the top of the rep range on only some sets → no suggestion
 - Reps are evaluated for each set, not as an average or a single workout-wide value
-- Weight is entered and stored in kg only
-- Exercise names are normalized for matching as described in Rule 2
+- A workout has one weight in kg that applies to all of its sets
+- The suggestion is the saved workout's weight plus 2.5 kg
+- Weights may have at most two decimal places
+- The saved workout is edited: progression is recalculated immediately from the edited workout
+- The saved workout is deleted: there is no longer a workout from which to show its suggestion
 
 ### Rule 2 – Personal Record
-**When:** After a workout is saved  
-**Condition:** The weight used for an exercise is higher than any previous weight for that same exercise  
+**When:** After a workout is added, edited or deleted  
+**Condition:** Personal records are never stored. After every add, edit or delete, they are recalculated. A workout is a PR if its weight is higher than all earlier workouts of the same exercise, ordered by date, then by the order in which the workouts were first saved.  
 **Action:** Flag the workout as a new personal record (PR)
 
 **Examples**
 - Previous best Bench Press = 60 kg, new entry = 62.5 kg → PR
 - Same weight as previous best → no PR
 - Different exercise name → treated as a different exercise
-- `Bench Press`, `bench press`, and `  BENCH   Press ` are the same exercise
+- `Bench Press` and `bench press` are different exercises
 - `Bench` and `Bench Press` are different exercises
+- `Bench-Press` and `Bench Press` are different exercises
+- `Café` and `Cafe` are different exercises
+- A 60 kg Bench Press workout saved first on Monday and a 62.5 kg Bench Press workout saved second on Monday: the 60 kg workout is the first PR, and the 62.5 kg workout is also a PR
+- Editing an earlier 60 kg Bench Press workout to 65 kg makes that workout a PR and makes a later 62.5 kg Bench Press workout no longer a PR
 
 **Edge cases**
 - First time an exercise is logged → automatically a PR
-- Exercise names are the same if they match after ignoring capital letters and extra spaces
-- Ignore leading and trailing spaces and normalize repeated spaces within an exercise name before comparison
-- Capital letters and extra spaces do not create or separate exercises
+- Exercise names are matched exactly; no special handling is applied for punctuation or accented characters
+- Punctuation and accents remain significant in exercise names
+- A workout's PR status changes immediately after an edit or delete
+- PRs are recalculated rather than preserved in stored data
 
 ### Rule 3 – Recovery
-**When:** The user tries to save a workout  
-**Condition:** The same muscle group has an existing workout on the same calendar date or on the calendar day immediately before or after the workout date  
+**When:** The user tries to add or edit a workout  
+**Condition:** The same muscle group has an existing workout on the same calendar date or on the calendar day immediately before or after the workout date. Edited and deleted workouts count immediately in recovery checks.  
 **Action:** Show a clear warning (the user can still choose to save)
 
 **Examples**
@@ -87,13 +97,18 @@ The app runs entirely in the browser (plain HTML, CSS and JavaScript). No framew
 - Chest trained on Monday, new Chest workout on Wednesday → no warning
 - Arms trained on Monday, new Core workout on Monday → no warning
 - Legs trained on Monday, new Legs workout on Tuesday → warning
+- A Chest workout is changed from Wednesday to Tuesday; it now makes Tuesday and Wednesday recovery warnings appear immediately
+- Workouts saved on March 9 and March 10 across a daylight-saving change are compared as adjacent calendar dates → warning
 
 **Edge cases**
 - The workout time does not affect the recovery rule; only calendar dates are compared
+- Calendar dates are compared without applying time zones or daylight-saving adjustments
 - A workout two calendar days apart → no warning
 - Different muscle groups → no warning
 - Editing a workout does not compare it with itself
 - Future-dated workouts are also checked against existing entries
+- Edited workouts affect the warning immediately
+- Deleted workouts stop affecting the warning immediately
 
 ## 7. Fixed lists
 
@@ -115,8 +130,14 @@ The app must reject or warn on:
 - Negative or zero weight
 - Sets less than 1
 - Reps entered for a set less than 1
-- Invalid date format
+- Invalid or missing date
 - Weight that is not a number
+- Weight with more than two decimal places
+
+**Examples**
+- `2026-02-30` is not accepted as a workout date
+- `60.125 kg` is rejected because it has three decimal places
+- `60.125 kg` is not accepted even if the extra decimal is entered as a zero
 
 Clear, user-friendly error messages must be shown. The app must never crash on bad input.
 
@@ -139,21 +160,3 @@ Clear, user-friendly error messages must be shown. The app must never crash on b
 - Plain HTML, CSS and JavaScript only
 - No framework (no React, Vue, etc.)
 - Everything runs in the browser
-
-## 12. Still unclear or missing for testing
-
-### Progression
-- Which saved weight is used as the starting value for the +2.5 kg suggestion when the current workout has multiple set weights or a different weight per set
-- Whether decimal kg weights and the suggested +2.5 kg result need rounding rules or a required precision
-- Whether progression should compare the workout against immediately previous entries, the best previous entry, or any earlier entry for the normalized exercise name
-- Which entry counts for future-dated workouts or workouts entered out of chronological order
-
-### Personal records
-- Whether a PR is preserved or recalculated after a workout is edited or deleted
-- Whether PR comparison uses the workout date, save order, or a stored PR value when entries are not entered in chronological order
-- How symbols, punctuation, accented letters, and non-space whitespace are handled in exercise-name matching
-
-### Recovery
-- How missing, invalid, or out-of-range dates should be handled before the recovery comparison
-- Whether timezone or daylight-saving differences should affect “calendar day”
-- Whether a deleted or edited workout is removed from recovery checks immediately
