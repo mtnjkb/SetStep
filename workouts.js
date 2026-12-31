@@ -1,5 +1,9 @@
 const WORKOUTS_STORAGE_KEY = "setstep.workouts";
 const WORKOUTS_STORAGE_VERSION = 1;
+const workoutValidator =
+  typeof module !== "undefined" && module.exports
+    ? require("./validation.js").validateWorkout
+    : globalThis.validateWorkout;
 
 function formatLocalDate(date) {
   const year = String(date.getFullYear()).padStart(4, "0");
@@ -82,6 +86,41 @@ function createWorkoutId() {
   }
 
   return cryptoProvider.randomUUID();
+}
+
+function validateStoredWorkoutContent(workout) {
+  const reps = Array.isArray(workout.reps)
+    ? workout.reps.map((rep) => (typeof rep === "number" ? String(rep) : rep))
+    : workout.reps;
+  const repRange =
+    workout.repRange !== null &&
+    typeof workout.repRange === "object" &&
+    !Array.isArray(workout.repRange)
+      ? {
+          min:
+            typeof workout.repRange.min === "number"
+              ? String(workout.repRange.min)
+              : workout.repRange.min,
+          max:
+            typeof workout.repRange.max === "number"
+              ? String(workout.repRange.max)
+              : workout.repRange.max,
+        }
+      : workout.repRange;
+  const validation = workoutValidator({
+    date: workout.date,
+    exercise: workout.exercise,
+    muscleGroup: workout.muscleGroup,
+    weight: typeof workout.weight === "number" ? String(workout.weight) : workout.weight,
+    sets: Array.isArray(workout.reps) ? String(workout.reps.length) : undefined,
+    reps,
+    repRange,
+  });
+
+  if (!validation.ok) {
+    const messages = Object.values(validation.errors).flat();
+    throw new TypeError(`Stored workout content is invalid: ${messages.join(" ")}`);
+  }
 }
 
 function createWorkoutStore(storage, options = {}) {
@@ -171,6 +210,7 @@ function createWorkoutStore(storage, options = {}) {
         throw new TypeError("Stored workout metadata is invalid.");
       }
 
+      validateStoredWorkoutContent(workout);
       nextSavedOrder = Math.max(nextSavedOrder, workout.savedOrder + 1);
     }
 

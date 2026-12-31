@@ -63,7 +63,7 @@ function refreshHome() {
     homePersonalRecords.replaceChildren();
     homeProgressionSuggestions.replaceChildren();
     homeMessage.textContent =
-      "SetStep could not load your Home summary. Check browser storage and try again.";
+      "SetStep could not load your Home summary. Browser storage may be unavailable or saved workout data may be damaged; no saved data was changed.";
   }
 }
 

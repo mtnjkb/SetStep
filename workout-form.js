@@ -171,7 +171,7 @@ function refreshWorkoutHistory() {
     renderWorkoutHistory(getWorkoutStore().readWorkouts());
   } catch (error) {
     showHistoryError(
-      "SetStep could not load saved workouts. Check browser storage or the stored data, then try again.",
+      "SetStep could not load saved workouts. Browser storage may be unavailable or saved workout data may be damaged; no saved data was changed.",
       error,
     );
   }
@@ -183,7 +183,7 @@ function beginWorkoutEdit(id) {
     workouts = getWorkoutStore().readWorkouts();
   } catch (error) {
     showHistoryError(
-      "SetStep could not load this workout. Check browser storage and try again.",
+      "SetStep could not load this workout. Browser storage may be unavailable or saved workout data may be damaged; no saved data was changed.",
       error,
     );
     return;
@@ -231,7 +231,7 @@ function deleteWorkoutFromHistory(id) {
     workouts = getWorkoutStore().readWorkouts();
   } catch (error) {
     showHistoryError(
-      "SetStep could not load saved workouts. Check browser storage and try again.",
+      "SetStep could not load saved workouts. Browser storage may be unavailable or saved workout data may be damaged; no saved data was changed.",
       error,
     );
     return;
@@ -255,7 +255,7 @@ function deleteWorkoutFromHistory(id) {
     workouts = getWorkoutStore().deleteWorkout(id);
   } catch (error) {
     showHistoryError(
-      "SetStep could not delete this workout. It has not been removed; check browser storage and try again.",
+      "SetStep could not delete this workout. It has not been removed; browser storage may be unavailable or saved workout data may be damaged.",
       error,
     );
     return;
@@ -411,7 +411,7 @@ function saveWorkout(workout, workoutId = editingWorkoutId) {
         : getWorkoutStore().updateWorkout(workoutId, workout);
   } catch (error) {
     showStorageError(
-      "SetStep could not save this workout. No changes were made; check browser storage and try again.",
+      "SetStep could not save this workout. No changes were made; browser storage may be unavailable or saved workout data may be damaged.",
       error,
     );
     return;
@@ -453,7 +453,7 @@ function handleSubmit(event) {
     existingWorkouts = getWorkoutStore().readWorkouts();
   } catch (error) {
     showStorageError(
-      "SetStep could not read saved workouts. This workout was not saved; check browser storage and try again.",
+      "SetStep could not read saved workouts. This workout was not saved; browser storage may be unavailable or saved workout data may be damaged.",
       error,
     );
     return;

@@ -187,6 +187,41 @@ test("reports broken JSON and never replaces it with sample data", () => {
   assert.equal(storage.value, "{");
 });
 
+test("rejects damaged workout content without replacing stored data", () => {
+  for (const [field, expectedMessage] of [
+    ["muscleGroup", /Choose a muscle group/],
+    ["reps", /rep value/],
+  ]) {
+    const damagedWorkout = {
+      id: "damaged-workout",
+      savedOrder: 1,
+      date: fixedToday,
+      exercise: "Overhead Press",
+      muscleGroup: "Shoulders",
+      weight: 40,
+      reps: [8, 8, 7],
+      repRange: { min: 6, max: 10 },
+    };
+    delete damagedWorkout[field];
+
+    const savedValue = JSON.stringify({
+      version: 1,
+      nextSavedOrder: 2,
+      workouts: [damagedWorkout],
+    });
+    const { store, storage } = createTestStore(createFakeStorage(savedValue));
+
+    assert.throws(() => store.readWorkouts(), (error) => {
+      assert.equal(error.name, "TypeError");
+      assert.match(error.message, /Stored workout content is invalid/);
+      assert.match(error.message, expectedMessage);
+      return true;
+    });
+    assert.throws(() => store.addWorkout(workoutInput()), /Stored workout content is invalid/);
+    assert.equal(storage.value, savedValue);
+  }
+});
+
 test("surfaces blocked reads and does not substitute sample data", () => {
   const storage = createFakeStorage();
   storage.getError = new Error("Access denied");
@@ -216,9 +251,13 @@ test("surfaces full-storage writes and leaves the previously saved workouts unch
 
 test("exposes the store factory as a browser global without requiring the DOM", () => {
   const browserContext = { localStorage: createFakeStorage() };
-  const source = readFileSync(join(__dirname, "..", "workouts.js"), "utf8");
+  const calendarDateSource = readFileSync(join(__dirname, "..", "calendar-date.js"), "utf8");
+  const validationSource = readFileSync(join(__dirname, "..", "validation.js"), "utf8");
+  const workoutsSource = readFileSync(join(__dirname, "..", "workouts.js"), "utf8");
 
-  runInNewContext(source, browserContext);
+  runInNewContext(calendarDateSource, browserContext);
+  runInNewContext(validationSource, browserContext);
+  runInNewContext(workoutsSource, browserContext);
 
   assert.equal(typeof browserContext.createWorkoutStore, "function");
   const browserStore = browserContext.createWorkoutStore(browserContext.localStorage, {
