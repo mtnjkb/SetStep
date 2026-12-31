@@ -36,6 +36,7 @@ const validationErrorIds = {
   sets: "sets-error",
   repRange: "repRange-error",
 };
+const MAX_REP_FIELDS = 20;
 
 let workoutStore;
 let pendingWorkout;
@@ -297,12 +298,13 @@ function collectRawValues() {
 }
 
 function renderRepFields(count) {
+  const safeCount = Math.min(count, MAX_REP_FIELDS);
   const currentValues = Array.from(repFields.querySelectorAll("input")).map(
     (input) => input.value,
   );
   const fragment = document.createDocumentFragment();
 
-  for (let index = 0; index < count; index += 1) {
+  for (let index = 0; index < safeCount; index += 1) {
     const field = document.createElement("div");
     field.className = "form-field";
 
@@ -331,8 +333,8 @@ function renderRepFields(count) {
   }
 
   repFields.replaceChildren(fragment);
-  renderedRepCount = count;
-  repFieldsHelp.hidden = count > 0;
+  renderedRepCount = safeCount;
+  repFieldsHelp.hidden = safeCount > 0;
 }
 
 function updateRepFields() {

@@ -6,6 +6,7 @@ const VALID_MUSCLE_GROUPS = new Set([
   "Arms",
   "Core",
 ]);
+const MAX_WORKOUT_SETS = 20;
 
 const validationCalendarDate =
   typeof module !== "undefined" && module.exports
@@ -92,6 +93,8 @@ function validateWorkout(rawValues) {
     sets = parsePositiveInteger(setsText);
     if (sets === null) {
       addError(errors, "sets", "Sets must be a positive whole number.");
+    } else if (sets > MAX_WORKOUT_SETS) {
+      addError(errors, "sets", `A workout may have no more than ${MAX_WORKOUT_SETS} sets.`);
     }
   }
 

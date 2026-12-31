@@ -125,6 +125,22 @@ test("sets must be positive whole numbers", () => {
   }
 });
 
+test("allows up to 20 sets and rejects more", () => {
+  const twentySetWorkout = rawWorkout({
+    sets: "20",
+    reps: Array(20).fill("1"),
+  });
+  assert.equal(validateWorkout(twentySetWorkout).ok, true);
+
+  assert.match(
+    assertInvalid(
+      { ...twentySetWorkout, sets: "21", reps: Array(21).fill("1") },
+      "sets",
+    ).join(" "),
+    /no more than 20 sets/,
+  );
+});
+
 test("each set requires positive whole reps and the reps count must match sets", () => {
   assert.equal(
     validateWorkout(rawWorkout({ sets: "1", reps: ["1"] })).ok,
