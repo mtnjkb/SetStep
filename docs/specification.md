@@ -142,6 +142,15 @@ The app must reject or warn on:
 
 Clear, user-friendly error messages must be shown. The app must never crash on bad input.
 
+### Workout validation behavior
+- Trim text values before validating or saving them. Exercise names may be free text, but may not be empty after trimming.
+- Muscle group must exactly match one of the fixed muscle groups listed above.
+- Dates use the `YYYY-MM-DD` format and must be real calendar dates. Past, today and future dates are allowed.
+- Weight is entered as an ordinary decimal using a dot or comma, with no more than two digits after the separator. Commas are converted to decimal points when saved. Exponent notation is not accepted.
+- Sets and each set's reps must be positive whole numbers. The number of rep values must equal the set count.
+- A blank rep range means no rep range and is saved as `null`. If either bound is entered, both are required. Bounds must be positive whole numbers, and the minimum may not be greater than the maximum.
+- Workout validation accepts raw text fields `date`, `exercise`, `muscleGroup`, `weight`, and `sets`, a `reps` array with one text value per set, and `repRange` with `min` and `max` text values. It is performed by a browser-compatible function without DOM access and returns either `{ ok: true, workout }` with a clean workout object (`date`, `exercise`, `muscleGroup`, numeric `weight`, numeric `reps` array, and `repRange`) or `{ ok: false, errors }` with field-keyed lists of messages. The store supplies workout IDs and saved order.
+
 ## 9. Data storage
 - All data lives in `localStorage`
 - On first visit (empty storage) the app loads invented sample data, for example:
