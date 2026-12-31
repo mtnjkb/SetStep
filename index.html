@@ -11,6 +11,7 @@
     <script src="recovery.js" defer></script>
     <script src="validation.js" defer></script>
     <script src="workouts.js" defer></script>
+    <script src="workout-history.js" defer></script>
     <script src="workout-form.js" defer></script>
     <script src="app.js" defer></script>
   </head>
@@ -133,7 +134,12 @@
             </fieldset>
 
             <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
-            <button class="primary-button" id="save-workout-button" type="submit">Save workout</button>
+            <div class="form-actions">
+              <button class="primary-button" id="save-workout-button" type="submit">Save workout</button>
+              <button class="secondary-button" id="cancel-edit-button" type="button" hidden>
+                Cancel edit
+              </button>
+            </div>
           </form>
 
           <div class="recovery-warning" id="recovery-warning" role="alert" hidden>
@@ -153,7 +159,10 @@
 
         <section class="view" id="history" data-view-panel="history" aria-labelledby="history-title" hidden>
           <p class="eyebrow">YOUR TRAINING</p>
-          <h1 id="history-title">Workout History / List</h1>
+          <h1 id="history-title">Workout History</h1>
+          <p class="workout-history-message" id="workout-history-message" role="status"
+            aria-live="polite"></p>
+          <div class="workout-history-list" id="workout-history-list"></div>
         </section>
       </main>
     </div>

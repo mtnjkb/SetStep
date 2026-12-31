@@ -11,11 +11,20 @@ const repFieldsHelp = document.getElementById("rep-fields-help");
 const formMessage = document.getElementById("form-message");
 const recoveryWarning = document.getElementById("recovery-warning");
 const saveWorkoutButton = document.getElementById("save-workout-button");
+const cancelEditButton = document.getElementById("cancel-edit-button");
 const saveAnywayButton = document.getElementById("save-anyway-button");
 const cancelSaveButton = document.getElementById("cancel-save-button");
 const workoutResult = document.getElementById("workout-result");
 const workoutPrResult = document.getElementById("workout-pr-result");
 const workoutProgressionResult = document.getElementById("workout-progression-result");
+const workoutHistory = createWorkoutHistory(
+  document.getElementById("workout-history-list"),
+  document.getElementById("workout-history-message"),
+  {
+    onEdit: beginWorkoutEdit,
+    onDelete: deleteWorkoutFromHistory,
+  },
+);
 
 const validationErrorIds = {
   date: "date-error",
@@ -28,6 +37,8 @@ const validationErrorIds = {
 
 let workoutStore;
 let pendingWorkout;
+let pendingWorkoutId;
+let editingWorkoutId;
 let renderedRepCount = 0;
 
 function localDateValue(date) {
@@ -107,8 +118,140 @@ function renderValidationErrors(errors) {
 
 function clearRecoveryWarning() {
   pendingWorkout = undefined;
+  pendingWorkoutId = undefined;
   recoveryWarning.hidden = true;
   saveWorkoutButton.hidden = false;
+}
+
+function resetForm() {
+  editingWorkoutId = undefined;
+  clearValidationErrors();
+  clearRecoveryWarning();
+  workoutForm.reset();
+  workoutDateInput.value = localDateValue(new Date());
+  renderRepFields(0);
+  formMessage.textContent = "";
+  workoutResult.hidden = true;
+  saveWorkoutButton.textContent = "Save workout";
+  cancelEditButton.hidden = true;
+}
+
+function renderWorkoutHistory(workouts) {
+  const personalRecordIds = new Set(findPersonalRecordIds(workouts));
+  const historyWorkouts = sortWorkoutsNewestFirst(workouts).map((workout) => ({
+    ...workout,
+    isPersonalRecord: personalRecordIds.has(workout.id),
+    suggestedWeight: suggestProgression(workout),
+  }));
+  workoutHistory.render(historyWorkouts);
+}
+
+function showHistoryError(message, error) {
+  console.error(message, error);
+  workoutHistory.showError(message);
+}
+
+function refreshWorkoutHistory() {
+  try {
+    renderWorkoutHistory(getWorkoutStore().readWorkouts());
+  } catch (error) {
+    showHistoryError(
+      "SetStep could not load saved workouts. Check browser storage or the stored data, then try again.",
+      error,
+    );
+  }
+}
+
+function beginWorkoutEdit(id) {
+  let workouts;
+  try {
+    workouts = getWorkoutStore().readWorkouts();
+  } catch (error) {
+    showHistoryError(
+      "SetStep could not load this workout. Check browser storage and try again.",
+      error,
+    );
+    return;
+  }
+
+  const workout = workouts.find((item) => item.id === id);
+  if (!workout) {
+    workoutHistory.showError(
+      "This workout is no longer available. Refresh the history and try again.",
+    );
+    return;
+  }
+
+  editingWorkoutId = workout.id;
+  clearRecoveryWarning();
+  clearValidationErrors();
+  formMessage.textContent = "";
+  workoutResult.hidden = true;
+  workoutDateInput.value = workout.date;
+  exerciseInput.value = workout.exercise;
+  muscleGroupInput.value = workout.muscleGroup;
+  weightInput.value = String(workout.weight);
+  setsInput.value = String(workout.reps.length);
+  renderRepFields(workout.reps.length);
+  Array.from(repFields.querySelectorAll("input")).forEach((input, index) => {
+    input.value = String(workout.reps[index]);
+  });
+  repRangeMinInput.value = workout.repRange ? String(workout.repRange.min) : "";
+  repRangeMaxInput.value = workout.repRange ? String(workout.repRange.max) : "";
+  saveWorkoutButton.textContent = "Update workout";
+  cancelEditButton.hidden = false;
+  document.querySelector(".primary-navigation [data-view=\"workout\"]").click();
+  workoutDateInput.focus();
+}
+
+function deleteWorkoutFromHistory(id) {
+  let workouts;
+  try {
+    workouts = getWorkoutStore().readWorkouts();
+  } catch (error) {
+    showHistoryError(
+      "SetStep could not load saved workouts. Check browser storage and try again.",
+      error,
+    );
+    return;
+  }
+
+  const workout = workouts.find((item) => item.id === id);
+  if (!workout) {
+    try {
+      renderWorkoutHistory(workouts);
+    } catch (error) {
+      showHistoryError("SetStep could not refresh the workout history.", error);
+    }
+    return;
+  }
+
+  if (!window.confirm(`Delete ${workout.exercise} from ${workout.date}?`)) {
+    return;
+  }
+
+  try {
+    workouts = getWorkoutStore().deleteWorkout(id);
+  } catch (error) {
+    showHistoryError(
+      "SetStep could not delete this workout. It has not been removed; check browser storage and try again.",
+      error,
+    );
+    return;
+  }
+
+  if (editingWorkoutId === id) {
+    resetForm();
+  }
+
+  try {
+    renderWorkoutHistory(workouts);
+  } catch (error) {
+    showHistoryError(
+      "The workout was deleted, but SetStep could not refresh the history.",
+      error,
+    );
+  }
 }
 
 function collectRawValues() {
@@ -186,10 +329,14 @@ function showStorageError(message, error) {
   formMessage.textContent = message;
 }
 
-function showSavedResults(workouts) {
-  const savedWorkout = workouts[workouts.length - 1];
+function showSavedResults(workouts, workoutId) {
+  const savedWorkout = workouts.find((workout) => workout.id === workoutId);
 
   try {
+    if (!savedWorkout) {
+      throw new Error("The saved workout could not be found.");
+    }
+
     const isPersonalRecord = findPersonalRecordIds(workouts).includes(savedWorkout.id);
     const suggestedWeight = suggestProgression(savedWorkout);
 
@@ -201,28 +348,50 @@ function showSavedResults(workouts) {
         ? "No progression suggestion for this workout."
         : `Next time you perform this exercise, try ${suggestedWeight} kg.`;
     workoutResult.hidden = false;
-    formMessage.textContent = "Workout saved successfully.";
+    formMessage.textContent =
+      editingWorkoutId === undefined
+        ? "Workout saved successfully."
+        : "Workout updated successfully.";
   } catch (error) {
     console.error("Could not calculate workout results.", error);
-    formMessage.textContent = "Workout saved, but its results could not be calculated.";
+    formMessage.textContent =
+      editingWorkoutId === undefined
+        ? "Workout saved, but its results could not be calculated."
+        : "Workout updated, but its results could not be calculated.";
   }
 }
 
-function saveWorkout(workout) {
+function saveWorkout(workout, workoutId = editingWorkoutId) {
   clearRecoveryWarning();
 
   let workouts;
   try {
-    workouts = getWorkoutStore().addWorkout(workout);
+    workouts =
+      workoutId === undefined
+        ? getWorkoutStore().addWorkout(workout)
+        : getWorkoutStore().updateWorkout(workoutId, workout);
   } catch (error) {
     showStorageError(
-      "SetStep could not save this workout. It has not been added; check browser storage and try again.",
+      "SetStep could not save this workout. No changes were made; check browser storage and try again.",
       error,
     );
     return;
   }
 
-  showSavedResults(workouts);
+  showSavedResults(workouts, workoutId ?? workouts[workouts.length - 1].id);
+  if (workoutId !== undefined) {
+    editingWorkoutId = undefined;
+    cancelEditButton.hidden = true;
+    saveWorkoutButton.textContent = "Save workout";
+  }
+  try {
+    renderWorkoutHistory(workouts);
+  } catch (error) {
+    showHistoryError(
+      "The workout was saved, but SetStep could not refresh the history.",
+      error,
+    );
+  }
 }
 
 function handleSubmit(event) {
@@ -253,7 +422,7 @@ function handleSubmit(event) {
   try {
     needsRecoveryConfirmation = shouldShowRecoveryWarning(existingWorkouts, {
       ...validation.workout,
-      id: Symbol("pending-workout"),
+      id: editingWorkoutId ?? Symbol("pending-workout"),
     });
   } catch (error) {
     console.error("Could not check the recovery rule.", error);
@@ -264,6 +433,7 @@ function handleSubmit(event) {
 
   if (needsRecoveryConfirmation) {
     pendingWorkout = validation.workout;
+    pendingWorkoutId = editingWorkoutId;
     recoveryWarning.hidden = false;
     saveWorkoutButton.hidden = true;
     saveAnywayButton.focus();
@@ -286,7 +456,7 @@ workoutForm.addEventListener("submit", handleSubmit);
 saveAnywayButton.addEventListener("click", () => {
   if (pendingWorkout) {
     const workout = pendingWorkout;
-    saveWorkout(workout);
+    saveWorkout(workout, pendingWorkoutId);
   }
 });
 
@@ -295,13 +465,10 @@ cancelSaveButton.addEventListener("click", () => {
   formMessage.textContent = "Save cancelled. Your workout was not saved.";
 });
 
-renderRepFields(0);
+cancelEditButton.addEventListener("click", () => {
+  resetForm();
+  formMessage.textContent = "Edit cancelled. No changes were saved.";
+});
 
-try {
-  getWorkoutStore().readWorkouts();
-} catch (error) {
-  showStorageError(
-    "SetStep could not load saved workouts. Check browser storage or the stored data, then try again.",
-    error,
-  );
-}
+renderRepFields(0);
+refreshWorkoutHistory();

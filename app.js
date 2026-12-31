@@ -20,5 +20,9 @@ viewControls.forEach((button) => {
         navigationButton.removeAttribute("aria-current");
       }
     });
+
+    if (selectedView === "history") {
+      refreshWorkoutHistory();
+    }
   });
 });
