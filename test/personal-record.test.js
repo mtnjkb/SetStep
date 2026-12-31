@@ -25,7 +25,7 @@ test("uses savedOrder to process same-date workouts, regardless of array order",
   assert.deepEqual(findPersonalRecordIds(workouts), ["bench-60", "bench-62-5"]);
 });
 
-test("matches exercise names exactly, including case, punctuation, and accents", () => {
+test("normalizes case and spacing but preserves punctuation and accents", () => {
   const names = [
     "Bench Press",
     "bench press",
@@ -44,7 +44,7 @@ test("matches exercise names exactly, including case, punctuation, and accents",
 
   assert.deepEqual(
     findPersonalRecordIds(workouts),
-    names.map((_, index) => `workout-${index}`),
+    ["workout-0", "workout-2", "workout-3", "workout-4", "workout-5"],
   );
 });
 

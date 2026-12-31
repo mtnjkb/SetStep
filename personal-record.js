@@ -26,7 +26,9 @@ function findPersonalRecordIds(workouts) {
       throw new RangeError("Each workout must have a numeric savedOrder.");
     }
 
-    return { id, exercise, weight, date: Date.parse(date), savedOrder };
+    const exerciseKey = exercise.trim().replace(/ +/g, " ").toLowerCase();
+
+    return { id, exerciseKey, weight, date: Date.parse(date), savedOrder };
   });
 
   orderedWorkouts.sort((first, second) => {
@@ -37,11 +39,11 @@ function findPersonalRecordIds(workouts) {
   const personalRecordIds = [];
 
   for (const workout of orderedWorkouts) {
-    const previousBest = bestWeights.get(workout.exercise);
+    const previousBest = bestWeights.get(workout.exerciseKey);
 
     if (previousBest === undefined || workout.weight > previousBest) {
       personalRecordIds.push(workout.id);
-      bestWeights.set(workout.exercise, workout.weight);
+      bestWeights.set(workout.exerciseKey, workout.weight);
     }
   }
 
