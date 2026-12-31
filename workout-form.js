@@ -382,6 +382,9 @@ function showSavedResults(workouts, workoutId) {
         ? "No progression suggestion for this workout."
         : `Next time you perform this exercise, try ${suggestedWeight} kg.`;
     workoutResult.hidden = false;
+    if (isPersonalRecord) {
+      celebratePersonalRecordResult(workoutResult);
+    }
     formMessage.textContent =
       editingWorkoutId === undefined
         ? "Workout saved successfully."

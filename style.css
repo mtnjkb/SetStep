@@ -311,6 +311,7 @@ h1 {
 }
 
 .workout-result {
+  position: relative;
   border-color: #b8d5c2;
   background: #f3faf5;
 }
@@ -318,6 +319,131 @@ h1 {
 .workout-result h2 {
   margin: 0 0 12px;
   font-size: 1.05rem;
+}
+
+.personal-record-celebration-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #d7eddf;
+  color: var(--color-accent-dark);
+  font-size: 0.76rem;
+  vertical-align: middle;
+  animation: personal-record-badge-pop 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.personal-record-confetti {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.personal-record-confetti-piece {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 7px;
+  height: 10px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: personal-record-confetti-burst 900ms ease-out both;
+}
+
+.personal-record-confetti-piece:nth-child(1) {
+  --confetti-x: -62px;
+  --confetti-y: -34px;
+  --confetti-rotation: 170deg;
+  background: #287a59;
+}
+
+.personal-record-confetti-piece:nth-child(2) {
+  --confetti-x: -44px;
+  --confetti-y: -46px;
+  --confetti-rotation: 220deg;
+  background: #e2a72e;
+}
+
+.personal-record-confetti-piece:nth-child(3) {
+  --confetti-x: -24px;
+  --confetti-y: -39px;
+  --confetti-rotation: 145deg;
+  background: #79b5d1;
+}
+
+.personal-record-confetti-piece:nth-child(4) {
+  --confetti-x: 22px;
+  --confetti-y: -45px;
+  --confetti-rotation: 210deg;
+  background: #df8375;
+}
+
+.personal-record-confetti-piece:nth-child(5) {
+  --confetti-x: 45px;
+  --confetti-y: -35px;
+  --confetti-rotation: 160deg;
+  background: #287a59;
+}
+
+.personal-record-confetti-piece:nth-child(6) {
+  --confetti-x: 63px;
+  --confetti-y: -19px;
+  --confetti-rotation: 230deg;
+  background: #e2a72e;
+}
+
+.personal-record-confetti-piece:nth-child(7) {
+  --confetti-x: -58px;
+  --confetti-y: 13px;
+  --confetti-rotation: 200deg;
+  background: #79b5d1;
+}
+
+.personal-record-confetti-piece:nth-child(8) {
+  --confetti-x: -35px;
+  --confetti-y: 28px;
+  --confetti-rotation: 155deg;
+  background: #df8375;
+}
+
+.personal-record-confetti-piece:nth-child(9) {
+  --confetti-x: 38px;
+  --confetti-y: 29px;
+  --confetti-rotation: 225deg;
+  background: #287a59;
+}
+
+.personal-record-confetti-piece:nth-child(10) {
+  --confetti-x: 59px;
+  --confetti-y: 11px;
+  --confetti-rotation: 175deg;
+  background: #e2a72e;
+}
+
+@keyframes personal-record-badge-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes personal-record-confetti-burst {
+  15% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(var(--confetti-x), var(--confetti-y))
+      rotate(var(--confetti-rotation));
+  }
 }
 
 .workout-history-message {
