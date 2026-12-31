@@ -48,6 +48,15 @@ test("matches exercise names exactly, including case, punctuation, and accents",
   );
 });
 
+test("treats case and repeated spaces as equivalent when detecting PRs", () => {
+  const workouts = [
+    { id: "bench-60", exercise: "Bench Press", weight: 60, date: "2026-01-05", savedOrder: 1 },
+    { id: "bench-50", exercise: "  bench   press ", weight: 50, date: "2026-01-06", savedOrder: 2 },
+  ];
+
+  assert.deepEqual(findPersonalRecordIds(workouts), ["bench-60"]);
+});
+
 test("recalculates PRs after an earlier workout is edited", () => {
   const workouts = [
     { id: "bench-60", exercise: "Bench Press", weight: 60, date: "2026-01-05", savedOrder: 1 },
