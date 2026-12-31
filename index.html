@@ -9,6 +9,9 @@
     <script src="progression.js" defer></script>
     <script src="personal-record.js" defer></script>
     <script src="recovery.js" defer></script>
+    <script src="validation.js" defer></script>
+    <script src="workouts.js" defer></script>
+    <script src="workout-form.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -24,7 +27,7 @@
             Home
           </button>
           <button class="nav-link" type="button" data-view="workout">
-            Add / Edit Workout
+            Add Workout
           </button>
           <button class="nav-link" type="button" data-view="history">
             Workout History
@@ -40,7 +43,112 @@
 
         <section class="view" id="workout" data-view-panel="workout" aria-labelledby="workout-title" hidden>
           <p class="eyebrow">WORKOUT</p>
-          <h1 id="workout-title">Add / Edit Workout</h1>
+          <h1 id="workout-title">Add Workout</h1>
+
+          <form class="workout-form" id="workout-form" novalidate>
+            <div class="workout-field-grid">
+              <div class="form-field">
+                <label for="workout-date">Date</label>
+                <input class="form-control" id="workout-date" name="date" type="date" required
+                  aria-describedby="date-error">
+                <p class="field-error" id="date-error" hidden></p>
+              </div>
+
+              <div class="form-field">
+                <label for="workout-exercise">Exercise</label>
+                <input class="form-control" id="workout-exercise" name="exercise" type="text"
+                  list="exercise-suggestions" autocomplete="off" required
+                  aria-describedby="exercise-error">
+                <datalist id="exercise-suggestions">
+                  <option value="Bench Press"></option>
+                  <option value="Incline Dumbbell Press"></option>
+                  <option value="Squat"></option>
+                  <option value="Romanian Deadlift"></option>
+                  <option value="Lat Pulldown"></option>
+                  <option value="Barbell Row"></option>
+                  <option value="Overhead Press"></option>
+                  <option value="Lateral Raise"></option>
+                  <option value="Bicep Curl"></option>
+                  <option value="Triceps Pushdown"></option>
+                  <option value="Plank"></option>
+                </datalist>
+                <p class="field-error" id="exercise-error" hidden></p>
+              </div>
+
+              <div class="form-field">
+                <label for="workout-muscle-group">Muscle group</label>
+                <select class="form-control" id="workout-muscle-group" name="muscleGroup" required
+                  aria-describedby="muscleGroup-error">
+                  <option value="">Choose a muscle group</option>
+                  <option value="Chest">Chest</option>
+                  <option value="Back">Back</option>
+                  <option value="Legs">Legs</option>
+                  <option value="Shoulders">Shoulders</option>
+                  <option value="Arms">Arms</option>
+                  <option value="Core">Core</option>
+                </select>
+                <p class="field-error" id="muscleGroup-error" hidden></p>
+              </div>
+
+              <div class="form-field">
+                <label for="workout-weight">Weight (kg)</label>
+                <input class="form-control" id="workout-weight" name="weight" type="text"
+                  inputmode="decimal" autocomplete="off" required aria-describedby="weight-error">
+                <p class="field-error" id="weight-error" hidden></p>
+              </div>
+
+              <div class="form-field">
+                <label for="workout-sets">Number of sets</label>
+                <input class="form-control" id="workout-sets" name="sets" type="number"
+                  inputmode="numeric" min="1" step="1" required aria-describedby="sets-error">
+                <p class="field-error" id="sets-error" hidden></p>
+              </div>
+            </div>
+
+            <fieldset class="workout-fieldset">
+              <legend>Reps for each set</legend>
+              <p class="field-help" id="rep-fields-help">
+                Enter a set count to show one reps field for each set.
+              </p>
+              <div class="rep-fields" id="rep-fields"></div>
+              <p class="field-error" id="reps-list-error" hidden></p>
+            </fieldset>
+
+            <fieldset class="workout-fieldset">
+              <legend>Rep range (optional)</legend>
+              <p class="field-help">Leave both bounds blank if you do not use a rep range.</p>
+              <div class="workout-field-grid rep-range-grid">
+                <div class="form-field">
+                  <label for="rep-range-min">Minimum reps</label>
+                  <input class="form-control" id="rep-range-min" name="repRangeMin" type="text"
+                    inputmode="numeric" autocomplete="off" aria-describedby="repRange-error">
+                </div>
+                <div class="form-field">
+                  <label for="rep-range-max">Maximum reps</label>
+                  <input class="form-control" id="rep-range-max" name="repRangeMax" type="text"
+                    inputmode="numeric" autocomplete="off" aria-describedby="repRange-error">
+                </div>
+              </div>
+              <p class="field-error" id="repRange-error" hidden></p>
+            </fieldset>
+
+            <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+            <button class="primary-button" id="save-workout-button" type="submit">Save workout</button>
+          </form>
+
+          <div class="recovery-warning" id="recovery-warning" role="alert" hidden>
+            <p>Recovery warning: this muscle group has a workout on the same day or an adjacent calendar day.</p>
+            <div class="form-actions">
+              <button class="primary-button" id="save-anyway-button" type="button">Save anyway</button>
+              <button class="secondary-button" id="cancel-save-button" type="button">Cancel</button>
+            </div>
+          </div>
+
+          <section class="workout-result" id="workout-result" aria-live="polite" hidden>
+            <h2>Workout saved</h2>
+            <p id="workout-pr-result"></p>
+            <p id="workout-progression-result"></p>
+          </section>
         </section>
 
         <section class="view" id="history" data-view-panel="history" aria-labelledby="history-title" hidden>
