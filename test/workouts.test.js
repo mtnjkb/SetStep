@@ -3,12 +3,14 @@ const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { runInNewContext } = require("node:vm");
 const test = require("node:test");
+const { calculateHomeSummary } = require("../home-data.js");
 const { findPersonalRecordIds } = require("../personal-record.js");
 const { suggestProgression } = require("../progression.js");
 const { shouldShowRecoveryWarning } = require("../recovery.js");
 const { createWorkoutStore } = require("../workouts.js");
 
 const storageKey = "setstep.workouts";
+const fixedToday = "2026-12-31";
 
 function createFakeStorage(initialValue = null) {
   return {
@@ -34,7 +36,10 @@ function createFakeStorage(initialValue = null) {
 
 function createTestStore(storage = createFakeStorage()) {
   let nextId = 1;
-  const store = createWorkoutStore(storage, { createId: () => `created-${nextId++}` });
+  const store = createWorkoutStore(storage, {
+    createId: () => `created-${nextId++}`,
+    today: fixedToday,
+  });
   return { store, storage };
 }
 
@@ -63,6 +68,10 @@ test("seeds invented workouts once, demonstrating all three training rules", () 
       { id: "sample-squat", savedOrder: 3 },
     ],
   );
+  assert.deepEqual(
+    workouts.map(({ date }) => date),
+    ["2026-12-30", fixedToday, fixedToday],
+  );
   assert.equal(
     suggestProgression({
       reps: workouts[0].reps,
@@ -70,6 +79,11 @@ test("seeds invented workouts once, demonstrating all three training rules", () 
       repRange: workouts[0].repRange,
     }),
     62.5,
+  );
+  assert.equal(suggestProgression(workouts[2]), 82.5);
+  assert.deepEqual(
+    calculateHomeSummary(workouts, fixedToday).progressionSuggestions,
+    [{ exercise: "Squat", suggestedWeight: 82.5 }],
   );
   assert.deepEqual(findPersonalRecordIds(workouts), [
     "sample-bench-60",
@@ -87,6 +101,30 @@ test("seeds invented workouts once, demonstrating all three training rules", () 
 
   assert.deepEqual(store.readWorkouts(), workouts);
   assert.equal(JSON.parse(storage.value).workouts.length, 3);
+});
+
+test("keeps existing saved workout dates unchanged", () => {
+  const savedState = {
+    version: 1,
+    nextSavedOrder: 2,
+    workouts: [
+      {
+        id: "existing-workout",
+        savedOrder: 1,
+        date: "2020-01-02",
+        exercise: "Bench Press",
+        muscleGroup: "Chest",
+        weight: 60,
+        reps: [10, 10, 10],
+        repRange: { min: 8, max: 12 },
+      },
+    ],
+  };
+  const savedValue = JSON.stringify(savedState);
+  const { store, storage } = createTestStore(createFakeStorage(savedValue));
+
+  assert.deepEqual(store.readWorkouts(), savedState.workouts);
+  assert.equal(storage.value, savedValue);
 });
 
 test("adds workouts with generated ids and savedOrder, then updates without changing either", () => {
@@ -185,6 +223,7 @@ test("exposes the store factory as a browser global without requiring the DOM", 
   assert.equal(typeof browserContext.createWorkoutStore, "function");
   const browserStore = browserContext.createWorkoutStore(browserContext.localStorage, {
     createId: () => "browser-id",
+    today: fixedToday,
   });
   const [sample] = browserStore.readWorkouts();
 

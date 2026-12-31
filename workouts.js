@@ -1,7 +1,41 @@
 const WORKOUTS_STORAGE_KEY = "setstep.workouts";
 const WORKOUTS_STORAGE_VERSION = 1;
 
-function createSampleState() {
+function formatLocalDate(date) {
+  const year = String(date.getFullYear()).padStart(4, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function parseLocalDate(date) {
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    throw new RangeError("Sample date must be a valid YYYY-MM-DD date.");
+  }
+
+  const [year, month, day] = date.split("-").map(Number);
+  const localDate = new Date(0);
+  localDate.setFullYear(year, month - 1, day);
+  localDate.setHours(0, 0, 0, 0);
+
+  if (
+    localDate.getFullYear() !== year ||
+    localDate.getMonth() !== month - 1 ||
+    localDate.getDate() !== day
+  ) {
+    throw new RangeError("Sample date must be a valid YYYY-MM-DD date.");
+  }
+
+  return localDate;
+}
+
+function createSampleState(today = formatLocalDate(new Date())) {
+  const todayDate = parseLocalDate(today);
+  const yesterdayDate = new Date(todayDate);
+  yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+  const yesterday = formatLocalDate(yesterdayDate);
+  const todayString = formatLocalDate(todayDate);
+
   return {
     version: WORKOUTS_STORAGE_VERSION,
     nextSavedOrder: 4,
@@ -9,7 +43,7 @@ function createSampleState() {
       {
         id: "sample-bench-60",
         savedOrder: 1,
-        date: "2026-12-29",
+        date: yesterday,
         exercise: "Bench Press",
         muscleGroup: "Chest",
         weight: 60,
@@ -19,7 +53,7 @@ function createSampleState() {
       {
         id: "sample-bench-62-5",
         savedOrder: 2,
-        date: "2026-12-30",
+        date: todayString,
         exercise: "Bench Press",
         muscleGroup: "Chest",
         weight: 62.5,
@@ -29,11 +63,11 @@ function createSampleState() {
       {
         id: "sample-squat",
         savedOrder: 3,
-        date: "2026-12-30",
+        date: todayString,
         exercise: "Squat",
         muscleGroup: "Legs",
         weight: 80,
-        reps: [8, 8, 8],
+        reps: [10, 10, 10],
         repRange: { min: 6, max: 10 },
       },
     ],
@@ -99,7 +133,7 @@ function createWorkoutStore(storage, options = {}) {
     }
 
     if (serializedState === null) {
-      const initialState = createSampleState();
+      const initialState = createSampleState(options.today);
       saveState(initialState);
       return initialState;
     }
