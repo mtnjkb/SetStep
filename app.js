@@ -24,5 +24,8 @@ viewControls.forEach((button) => {
     if (selectedView === "history") {
       refreshWorkoutHistory();
     }
+    if (selectedView === "home") {
+      refreshHome();
+    }
   });
 });

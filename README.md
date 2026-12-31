@@ -15,7 +15,7 @@ SetStep combines workout tracking and progress monitoring with smart weight-incr
 I go to the gym myself and know the struggle of working out without knowing where to start and how far I can go. By tracking my training and increasing my effort over time, I managed to turn my sloppy habits into a well-structured lifestyle upgrade. By sharing this mindset and knowledge, I want to help more people who struggle with this side of life.
 
 ## Run the app
-Open `index.html` in a browser. The current version contains the basic navigation and empty screens for the dashboard, workout form, and workout history.
+Open `index.html` in a browser. The app includes a Home dashboard, a workout form, and workout history.
 
 ## Run the tests
-Run `npm test` to execute the progression, personal-record, and recovery rule tests with Node.js.
+Run `npm test` to execute the business-rule, Home dashboard, validation, history, and storage tests with Node.js.

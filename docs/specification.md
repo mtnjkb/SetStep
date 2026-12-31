@@ -33,6 +33,23 @@ The app runs entirely in the browser (plain HTML, CSS and JavaScript). No framew
 - Input validation with clear error messages
 - Responsive layout (works on phone and laptop)
 
+### Home screen
+The Home screen shows:
+- One invented motivational quote per local calendar day, selected consistently for that day from a short list. Quotes are not attributed to real people.
+- The number of workouts in the current week, where the week runs Monday through Sunday. Workouts dated after today are not counted.
+- The three latest workouts that qualify as personal records, using the personal-record ordering rules in section 6.
+- Next-weight suggestions based only on the latest workout of each exercise. Exercise names use the same matching rules as personal records, and a suggestion appears only when the progression rule in section 6 returns one.
+- An “Add workout” button that opens the workout form.
+
+Lists with no matching entries show a friendly explanation instead of being left blank.
+
+**Examples**
+- If today is Sunday, December 27, Monday, December 21 through Sunday, December 27 are in the current week. A workout dated Monday, December 28 is in the next week and is not counted.
+- If today is Monday, December 28, the current week starts on December 28; a workout dated Sunday, December 27 is not counted.
+- If today is Wednesday, December 30, workouts dated Thursday, December 31 or later do not count toward this week's number, even though they are in the same Monday–Sunday week.
+- For Bench Press workouts at 60 kg and then 62.5 kg, if the latest workout reached the top of its rep range on every set, the Home screen suggests 65 kg. If only the earlier workout reached the top, no Bench Press suggestion is shown.
+- `Bench Press`, ` bench   press `, and `BENCH PRESS` refer to the same exercise for choosing its latest workout. `Bench-Press` remains a different exercise.
+
 ## 5. Maybe features (nice to have, not required)
 - Simple filtering or sorting of the workout list
 - Light / dark mode

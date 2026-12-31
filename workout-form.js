@@ -58,6 +58,10 @@ function getWorkoutStore() {
   return workoutStore;
 }
 
+function notifyWorkoutsChanged() {
+  document.dispatchEvent(new Event("setstep:workouts-changed"));
+}
+
 function clearValidationErrors() {
   workoutForm.querySelectorAll(".field-error").forEach((error) => {
     error.textContent = "";
@@ -256,6 +260,8 @@ function deleteWorkoutFromHistory(id) {
     return;
   }
 
+  notifyWorkoutsChanged();
+
   if (editingWorkoutId === id) {
     resetForm();
   }
@@ -405,6 +411,8 @@ function saveWorkout(workout, workoutId = editingWorkoutId) {
     );
     return;
   }
+
+  notifyWorkoutsChanged();
 
   showSavedResults(workouts, workoutId ?? workouts[workouts.length - 1].id);
   if (workoutId !== undefined) {

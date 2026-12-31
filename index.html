@@ -12,8 +12,10 @@
     <script src="recovery.js" defer></script>
     <script src="validation.js" defer></script>
     <script src="workouts.js" defer></script>
+    <script src="home-data.js" defer></script>
     <script src="workout-history.js" defer></script>
     <script src="workout-form.js" defer></script>
+    <script src="home.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -40,7 +42,35 @@
       <main class="main-content">
         <section class="view" id="home" data-view-panel="home" aria-labelledby="home-title">
           <p class="eyebrow">SETSTEP</p>
-          <h1 id="home-title">Home / Dashboard</h1>
+          <h1 id="home-title">Your training, at a glance</h1>
+
+          <div class="home-dashboard">
+            <section class="home-card home-card-quote" aria-labelledby="home-quote-title">
+              <h2 id="home-quote-title">A thought for today</h2>
+              <blockquote class="home-quote" id="home-quote"></blockquote>
+            </section>
+
+            <section class="home-card" aria-labelledby="home-week-title">
+              <h2 id="home-week-title">This week</h2>
+              <p class="home-week-count"><strong id="home-workout-count">0</strong> workouts</p>
+              <p class="home-card-note">Monday through today</p>
+            </section>
+
+            <section class="home-card" aria-labelledby="home-records-title">
+              <h2 id="home-records-title">Latest personal records</h2>
+              <ul class="home-list" id="home-personal-records"></ul>
+            </section>
+
+            <section class="home-card home-card-suggestions" aria-labelledby="home-suggestions-title">
+              <h2 id="home-suggestions-title">Next weight suggestions</h2>
+              <ul class="home-list" id="home-progression-suggestions"></ul>
+            </section>
+          </div>
+
+          <p class="home-message" id="home-message" role="status" aria-live="polite"></p>
+          <button class="primary-button home-add-button" id="home-add-workout" type="button">
+            Add workout
+          </button>
         </section>
 
         <section class="view" id="workout" data-view-panel="workout" aria-labelledby="workout-title" hidden>

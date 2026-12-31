@@ -1,3 +1,11 @@
+function normalizeExerciseName(exercise) {
+  if (typeof exercise !== "string") {
+    throw new TypeError("Exercise name must be a string.");
+  }
+
+  return exercise.trim().replace(/ +/g, " ").toLowerCase();
+}
+
 function findPersonalRecordIds(workouts) {
   if (!Array.isArray(workouts)) {
     throw new TypeError("Workouts must be an array.");
@@ -26,7 +34,7 @@ function findPersonalRecordIds(workouts) {
       throw new RangeError("Each workout must have a numeric savedOrder.");
     }
 
-    const exerciseKey = exercise.trim().replace(/ +/g, " ").toLowerCase();
+    const exerciseKey = normalizeExerciseName(exercise);
 
     return { id, exerciseKey, weight, date: Date.parse(date), savedOrder };
   });
@@ -51,7 +59,8 @@ function findPersonalRecordIds(workouts) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { findPersonalRecordIds };
+  module.exports = { findPersonalRecordIds, normalizeExerciseName };
 } else {
   globalThis.findPersonalRecordIds = findPersonalRecordIds;
+  globalThis.normalizeExerciseName = normalizeExerciseName;
 }
