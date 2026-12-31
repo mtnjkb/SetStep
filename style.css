@@ -2,7 +2,7 @@
   color-scheme: light;
   font-family: "Segoe UI", Arial, sans-serif;
   color: #202b27;
-  background: #f4f6f3;
+  background: #f3f7f3;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -11,7 +11,8 @@
   --color-accent: #287a59;
   --color-accent-dark: #1d6045;
   --color-muted: #718078;
-  --color-border: #e4eae5;
+  --color-border: #e0e9e1;
+  --color-surface-soft: #f7faf7;
 }
 
 * {
@@ -113,7 +114,33 @@ a {
   border: 1px solid var(--color-border);
   border-radius: 18px;
   background: #fff;
-  box-shadow: 0 12px 32px rgb(31 54 41 / 4%);
+  box-shadow: 0 14px 36px rgb(31 70 48 / 6%);
+}
+
+.view:not([hidden]) {
+  animation: view-enter 180ms ease-out both;
+}
+
+@keyframes view-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .eyebrow {
@@ -311,7 +338,7 @@ h1 {
   padding: 16px;
   border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--color-surface-soft);
 }
 
 .workout-history-exercise {
@@ -389,7 +416,55 @@ h1 {
   padding: 18px;
   border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: #fbfcfb;
+  background: var(--color-surface-soft);
+  box-shadow: 0 3px 12px rgb(31 70 48 / 3%);
+  animation: card-enter 220ms ease-out both;
+}
+
+.home-card:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.home-card:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.home-card:nth-child(4) {
+  animation-delay: 135ms;
+}
+
+.workout-form > .workout-field-grid,
+.workout-form > .workout-fieldset,
+.workout-form > .form-message,
+.workout-form > .form-actions,
+.workout-history-card,
+.recovery-warning,
+.workout-result {
+  animation: card-enter 220ms ease-out both;
+}
+
+.workout-form > :nth-child(2),
+.workout-history-card:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.workout-form > :nth-child(3),
+.workout-history-card:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.workout-form > :nth-child(4),
+.workout-history-card:nth-child(4) {
+  animation-delay: 135ms;
+}
+
+.workout-form > :nth-child(5),
+.workout-history-card:nth-child(5) {
+  animation-delay: 180ms;
+}
+
+.workout-history-card:nth-child(n + 6) {
+  animation-delay: 200ms;
 }
 
 .home-card h2 {
@@ -519,6 +594,7 @@ h1 {
   *::before,
   *::after {
     scroll-behavior: auto !important;
+    animation: none !important;
     transition-duration: 0.01ms !important;
   }
 }
