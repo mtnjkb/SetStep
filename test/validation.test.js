@@ -181,8 +181,10 @@ test("returns validation errors rather than throwing for malformed top-level inp
 
 test("exposes the validator as a browser global without requiring the DOM", () => {
   const browserContext = {};
+  const calendarDateSource = readFileSync(join(__dirname, "..", "calendar-date.js"), "utf8");
   const source = readFileSync(join(__dirname, "..", "validation.js"), "utf8");
 
+  runInNewContext(calendarDateSource, browserContext);
   runInNewContext(source, browserContext);
 
   assert.equal(typeof browserContext.validateWorkout, "function");

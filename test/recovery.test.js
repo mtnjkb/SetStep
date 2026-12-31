@@ -92,8 +92,10 @@ test("rejects malformed workout lists and invalid calendar dates", () => {
 
 test("exposes the same rule as a browser global without requiring the DOM", () => {
   const browserContext = {};
+  const calendarDateSource = readFileSync(join(__dirname, "..", "calendar-date.js"), "utf8");
   const source = readFileSync(join(__dirname, "..", "recovery.js"), "utf8");
 
+  runInNewContext(calendarDateSource, browserContext);
   runInNewContext(source, browserContext);
 
   assert.equal(typeof browserContext.shouldShowRecoveryWarning, "function");
