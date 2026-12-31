@@ -65,14 +65,15 @@ The app runs entirely in the browser (plain HTML, CSS and JavaScript). No framew
 
 ### Rule 2 – Personal Record
 **When:** After a workout is added, edited or deleted  
-**Condition:** Personal records are never stored. After every add, edit or delete, they are recalculated. A workout is a PR if its weight is higher than all earlier workouts of the same exercise, ordered by date, then by the order in which the workouts were first saved.  
+**Condition:** Personal records are never stored. After every add, edit or delete, they are recalculated. Exercise names are the same when they match after ignoring capital letters, leading and trailing spaces and repeated spaces. Punctuation and accents still count. A workout is a PR if its weight is higher than all earlier workouts of the same exercise, ordered by date, then by the order in which the workouts were first saved.  
 **Action:** Flag the workout as a new personal record (PR)
 
 **Examples**
 - Previous best Bench Press = 60 kg, new entry = 62.5 kg → PR
 - Same weight as previous best → no PR
 - Different exercise name → treated as a different exercise
-- `Bench Press` and `bench press` are different exercises
+- `Bench Press` and `bench press` are the same exercise
+- `  Bench   Press  ` and `Bench Press` are the same exercise
 - `Bench` and `Bench Press` are different exercises
 - `Bench-Press` and `Bench Press` are different exercises
 - `Café` and `Cafe` are different exercises
@@ -81,7 +82,7 @@ The app runs entirely in the browser (plain HTML, CSS and JavaScript). No framew
 
 **Edge cases**
 - First time an exercise is logged → automatically a PR
-- Exercise names are matched exactly; no special handling is applied for punctuation or accented characters
+- Exercise names are matched after ignoring capital letters, leading and trailing spaces and repeated spaces
 - Punctuation and accents remain significant in exercise names
 - A workout's PR status changes immediately after an edit or delete
 - PRs are recalculated rather than preserved in stored data
