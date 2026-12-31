@@ -171,7 +171,8 @@ function validateWorkout(rawValues) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { validateWorkout };
+  module.exports = { validateWorkout, MAX_WORKOUT_SETS };
 } else {
   globalThis.validateWorkout = validateWorkout;
+  globalThis.MAX_WORKOUT_SETS = MAX_WORKOUT_SETS;
 }

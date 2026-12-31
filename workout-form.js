@@ -36,8 +36,6 @@ const validationErrorIds = {
   sets: "sets-error",
   repRange: "repRange-error",
 };
-const MAX_REP_FIELDS = 20;
-
 let workoutStore;
 let pendingWorkout;
 let pendingWorkoutId;
@@ -298,7 +296,7 @@ function collectRawValues() {
 }
 
 function renderRepFields(count) {
-  const safeCount = Math.min(count, MAX_REP_FIELDS);
+  const safeCount = Math.min(count, MAX_WORKOUT_SETS);
   const currentValues = Array.from(repFields.querySelectorAll("input")).map(
     (input) => input.value,
   );
