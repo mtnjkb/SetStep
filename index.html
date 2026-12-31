@@ -57,22 +57,27 @@
 
               <div class="form-field">
                 <label for="workout-exercise">Exercise</label>
-                <input class="form-control" id="workout-exercise" name="exercise" type="text"
-                  list="exercise-suggestions" autocomplete="off" required
+                <select class="form-control" id="workout-exercise" name="exerciseChoice" required
                   aria-describedby="exercise-error">
-                <datalist id="exercise-suggestions">
-                  <option value="Bench Press"></option>
-                  <option value="Incline Dumbbell Press"></option>
-                  <option value="Squat"></option>
-                  <option value="Romanian Deadlift"></option>
-                  <option value="Lat Pulldown"></option>
-                  <option value="Barbell Row"></option>
-                  <option value="Overhead Press"></option>
-                  <option value="Lateral Raise"></option>
-                  <option value="Bicep Curl"></option>
-                  <option value="Triceps Pushdown"></option>
-                  <option value="Plank"></option>
-                </datalist>
+                  <option value="">Choose an exercise</option>
+                  <option value="Bench Press">Bench Press</option>
+                  <option value="Incline Dumbbell Press">Incline Dumbbell Press</option>
+                  <option value="Squat">Squat</option>
+                  <option value="Romanian Deadlift">Romanian Deadlift</option>
+                  <option value="Lat Pulldown">Lat Pulldown</option>
+                  <option value="Barbell Row">Barbell Row</option>
+                  <option value="Overhead Press">Overhead Press</option>
+                  <option value="Lateral Raise">Lateral Raise</option>
+                  <option value="Bicep Curl">Bicep Curl</option>
+                  <option value="Triceps Pushdown">Triceps Pushdown</option>
+                  <option value="Plank">Plank</option>
+                  <option value="other">Other…</option>
+                </select>
+                <div class="form-field" id="workout-exercise-other-field" hidden>
+                  <label for="workout-exercise-other">Custom exercise name</label>
+                  <input class="form-control" id="workout-exercise-other" name="exerciseOther"
+                    type="text" autocomplete="off" aria-describedby="exercise-error">
+                </div>
                 <p class="field-error" id="exercise-error" hidden></p>
               </div>
 

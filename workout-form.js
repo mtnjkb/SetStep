@@ -1,6 +1,8 @@
 const workoutForm = document.getElementById("workout-form");
 const workoutDateInput = document.getElementById("workout-date");
 const exerciseInput = document.getElementById("workout-exercise");
+const exerciseOtherField = document.getElementById("workout-exercise-other-field");
+const exerciseOtherInput = document.getElementById("workout-exercise-other");
 const muscleGroupInput = document.getElementById("workout-muscle-group");
 const weightInput = document.getElementById("workout-weight");
 const setsInput = document.getElementById("workout-sets");
@@ -40,6 +42,7 @@ let pendingWorkout;
 let pendingWorkoutId;
 let editingWorkoutId;
 let renderedRepCount = 0;
+const OTHER_EXERCISE_VALUE = "other";
 
 function localDateValue(date) {
   const year = String(date.getFullYear()).padStart(4, "0");
@@ -86,7 +89,13 @@ function renderValidationErrors(errors) {
     const inputs =
       field === "repRange"
         ? [repRangeMinInput, repRangeMaxInput]
-        : [document.getElementById(`workout-${field === "muscleGroup" ? "muscle-group" : field}`)];
+        : field === "exercise"
+          ? [exerciseInput.value === OTHER_EXERCISE_VALUE ? exerciseOtherInput : exerciseInput]
+          : [
+              document.getElementById(
+                `workout-${field === "muscleGroup" ? "muscle-group" : field}`,
+              ),
+            ];
     showFieldError(id, messages, inputs);
   }
 
@@ -128,6 +137,7 @@ function resetForm() {
   clearValidationErrors();
   clearRecoveryWarning();
   workoutForm.reset();
+  updateExerciseField();
   workoutDateInput.value = localDateValue(new Date());
   renderRepFields(0);
   formMessage.textContent = "";
@@ -191,6 +201,12 @@ function beginWorkoutEdit(id) {
   exerciseInput.value = workout.exercise;
   muscleGroupInput.value = workout.muscleGroup;
   weightInput.value = String(workout.weight);
+  const isPresetExercise = Array.from(exerciseInput.options).some(
+    (option) => option.value === workout.exercise && option.value !== OTHER_EXERCISE_VALUE,
+  );
+  exerciseInput.value = isPresetExercise ? workout.exercise : OTHER_EXERCISE_VALUE;
+  exerciseOtherInput.value = isPresetExercise ? "" : workout.exercise;
+  updateExerciseField();
   setsInput.value = String(workout.reps.length);
   renderRepFields(workout.reps.length);
   Array.from(repFields.querySelectorAll("input")).forEach((input, index) => {
@@ -262,7 +278,10 @@ function collectRawValues() {
 
   return {
     date: workoutDateInput.value,
-    exercise: exerciseInput.value,
+    exercise:
+      exerciseInput.value === OTHER_EXERCISE_VALUE
+        ? exerciseOtherInput.value
+        : exerciseInput.value,
     muscleGroup: muscleGroupInput.value,
     weight: weightInput.value,
     sets: setsInput.value,
@@ -322,6 +341,15 @@ function updateRepFields() {
   }
 
   renderRepFields(count);
+}
+
+function updateExerciseField() {
+  const isOtherExercise = exerciseInput.value === OTHER_EXERCISE_VALUE;
+  exerciseOtherField.hidden = !isOtherExercise;
+  exerciseOtherInput.required = isOtherExercise;
+  if (!isOtherExercise) {
+    exerciseOtherInput.value = "";
+  }
 }
 
 function showStorageError(message, error) {
@@ -445,6 +473,7 @@ function handleSubmit(event) {
 
 workoutDateInput.value = localDateValue(new Date());
 setsInput.addEventListener("input", updateRepFields);
+exerciseInput.addEventListener("change", updateExerciseField);
 workoutForm.addEventListener("input", () => {
   clearValidationErrors();
   clearRecoveryWarning();
