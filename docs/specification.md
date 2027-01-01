@@ -139,8 +139,18 @@ Lists with no matching entries show a friendly explanation instead of being left
 - Core
 
 ### Exercises
-- A dropdown with common exercises (exact list to be decided later)
-- Plus a free-text option so the user can add any exercise name
+- Bench Press
+- Incline Dumbbell Press
+- Squat
+- Romanian Deadlift
+- Lat Pulldown
+- Barbell Row
+- Overhead Press
+- Lateral Raise
+- Bicep Curl
+- Triceps Pushdown
+- Plank
+- Plus Other… as a free-text option for any exercise name
 
 ## 8. Input checks
 The app must reject or warn on:
@@ -173,9 +183,11 @@ Clear, user-friendly error messages must be shown. The app must never crash on b
 
 ## 9. Data storage
 - All data lives in `localStorage`
-- On first visit (empty storage) the app loads invented sample data, for example:
-  - Bench Press – 60 kg – 3 sets – set reps 10, 10, 10 – Chest
-  - (further sample entries can be added later)
+- Invented sample data with dates relative to today is loaded only when nothing has been saved yet:
+  - Bench Press – 60 kg – 3 sets – set reps 12, 12, 12 – 8–12 rep range – Chest – dated yesterday
+  - Bench Press – 62.5 kg – 3 sets – set reps 10, 10, 10 – 8–12 rep range – Chest – dated today
+  - Squat – 80 kg – 3 sets – set reps 10, 10, 10 – 6–10 rep range – Legs – dated today
+- If the user deletes all workouts, the saved workout list stays empty; it does not reload the sample data
 
 ## 10. What is not included
 - User accounts / login
