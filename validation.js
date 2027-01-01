@@ -7,6 +7,7 @@ const VALID_MUSCLE_GROUPS = new Set([
   "Core",
 ]);
 const MAX_WORKOUT_SETS = 20;
+const MAX_WORKOUT_WEIGHT = 1000;
 
 const validationCalendarDate =
   typeof module !== "undefined" && module.exports
@@ -81,6 +82,8 @@ function validateWorkout(rawValues) {
         addError(errors, "weight", "Enter a valid decimal weight using a dot or comma.");
       } else if (weight <= 0) {
         addError(errors, "weight", "Weight must be greater than zero.");
+      } else if (weight > MAX_WORKOUT_WEIGHT) {
+        addError(errors, "weight", `Weight must not exceed ${MAX_WORKOUT_WEIGHT} kg.`);
       }
     }
   }
@@ -171,8 +174,9 @@ function validateWorkout(rawValues) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { validateWorkout, MAX_WORKOUT_SETS };
+  module.exports = { validateWorkout, MAX_WORKOUT_SETS, MAX_WORKOUT_WEIGHT };
 } else {
   globalThis.validateWorkout = validateWorkout;
   globalThis.MAX_WORKOUT_SETS = MAX_WORKOUT_SETS;
+  globalThis.MAX_WORKOUT_WEIGHT = MAX_WORKOUT_WEIGHT;
 }

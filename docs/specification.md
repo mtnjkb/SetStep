@@ -146,6 +146,7 @@ Lists with no matching entries show a friendly explanation instead of being left
 The app must reject or warn on:
 - Empty required fields
 - Negative or zero weight
+- Weight greater than 1000 kg
 - Sets less than 1
 - More than 20 sets
 - Reps entered for a set less than 1
@@ -165,6 +166,7 @@ Clear, user-friendly error messages must be shown. The app must never crash on b
 - Muscle group must exactly match one of the fixed muscle groups listed above.
 - Dates use the `YYYY-MM-DD` format and must be real calendar dates. Past, today and future dates are allowed.
 - Weight is entered as an ordinary decimal using a dot or comma, with no more than two digits after the separator. Commas are converted to decimal points when saved. Exponent notation is not accepted.
+- Weight must not exceed 1000 kg.
 - Sets must be between 1 and 20, and each set's reps must be a positive whole number. The number of rep values must equal the set count.
 - A blank rep range means no rep range and is saved as `null`. If either bound is entered, both are required. Bounds must be positive whole numbers, and the minimum may not be greater than the maximum.
 - Workout validation accepts raw text fields `date`, `exercise`, `muscleGroup`, `weight`, and `sets`, a `reps` array with one text value per set, and `repRange` with `min` and `max` text values. It is performed by a browser-compatible function without DOM access and returns either `{ ok: true, workout }` with a clean workout object (`date`, `exercise`, `muscleGroup`, numeric `weight`, numeric `reps` array, and `repRange`) or `{ ok: false, errors }` with field-keyed lists of messages. The store supplies workout IDs and saved order.

@@ -91,6 +91,7 @@ test("requires a positive weight and accepts dot or comma decimals up to two pla
     ["0.01", 0.01],
     ["60.12", 60.12],
     ["60,12", 60.12],
+    ["1000", 1000],
   ]) {
     const result = validateWorkout(rawWorkout({ weight: value }));
     assert.equal(result.ok, true, value);
@@ -100,6 +101,13 @@ test("requires a positive weight and accepts dot or comma decimals up to two pla
   for (const value of ["0", "-0.01"]) {
     assert.match(assertInvalid(rawWorkout({ weight: value }), "weight").join(" "), /greater than zero/);
   }
+});
+
+test("rejects weights above 1000 kg", () => {
+  assert.match(
+    assertInvalid(rawWorkout({ weight: "1000.01" }), "weight").join(" "),
+    /1000 kg/,
+  );
 });
 
 test("rejects non-decimal, exponent, and over-precision weights including trailing zeroes", () => {
