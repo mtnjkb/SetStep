@@ -80,3 +80,5 @@ The project is licensed under the MIT licence; see [LICENSE](./LICENSE). The app
 - **First empty screens:** `index.html`, `app.js`, and `style.css` were made with either Grok or GitHub Copilot; the specific tool was not recorded.
 
 Commits `62bbacc`, `1646197`, `5be5ddc`, `f49af09`, `e41f2e6`, and `e87b1bb` do not mention AI, although AI wrote them. Commit `a85b9d3` says “MODEL” instead of naming the model.
+
+Changes made with GitHub Copilot were checked by reading the diff and, depending on the change, running npm test or trying the app in the browser. The commit messages say what was checked. Commits 62bbacc, 1646197, 5be5ddc, f49af09, e41f2e6 and e87b1bb do not record any check. A mistake in exercise name matching from this early work was found later and fixed, with a failing test first.
